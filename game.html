@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:radial-gradient(circle at top, #0f172a, #020617);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    overflow:hidden;
+}
+
+/* ===== App Card ===== */
+.app{
+    width:360px;
+    padding:30px;
+    background:rgba(255,255,255,0.04);
+    backdrop-filter:blur(16px);
+    border-radius:22px;
+    box-shadow:0 0 40px rgba(34,197,94,0.25);
+    text-align:center;
+    z-index:2;
+}
+
+/* ===== Title ===== */
+.app h1{
+    font-size:26px;
+    letter-spacing:2px;
+}
+
+.tag{
+    font-size:12px;
+    color:#22c55e;
+    margin-top:4px;
+}
+
+/* ===== Status ===== */
+.status{
+    margin:18px 0;
+    font-size:15px;
+    color:#cbd5f5;
+}
+
+/* ===== Board ===== */
+.board{
+    display:grid;
+    grid-template-columns:repeat(3, 90px);
+    grid-template-rows:repeat(3, 90px);
+    gap:12px;
+    justify-content:center;
+}
+
+.cell{
+    background:rgba(255,255,255,0.06);
+    border-radius:16px;
+    font-size:36px;
+    font-weight:600;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.cell:hover{
+    transform:translateY(-4px);
+    box-shadow:0 0 18px rgba(34,197,94,0.6);
+}
+
+.cell.X{ color:#22c55e; }
+.cell.O{ color:#3b82f6; }
+
+/* ===== Controls ===== */
+.controls{
+    margin-top:20px;
+}
+
+button{
+    padding:10px 22px;
+    border:none;
+    border-radius:20px;
+    font-size:13px;
+    cursor:pointer;
+    background:#ef4444;
+    color:white;
+    transition:0.3s;
+}
+
+button:hover{
+    box-shadow:0 0 15px #ef4444;
+    transform:translateY(-2px);
+}
+
+/* ===== Popup ===== */
+.popup{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:3;
+}
+
+.popup-box{
+    background:#020617;
+    padding:30px 40px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 0 30px rgba(34,197,94,0.6);
+}
+
+.popup-box h2{
+    color:#22c55e;
+    margin-bottom:10px;
+}
+
+/* ===== Confetti ===== */
+.confetti{
+    position:fixed;
+    width:10px;
+    height:10px;
+    background:#22c55e;
+    top:-10px;
+    animation:fall linear forwards;
+    z-index:1;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(110vh) rotate(360deg);
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>TIC TAC TOE</h1>
+    <div class="tag">STRATEGY BOARD</div>
+
+    <div class="status" id="status">Player X Turn</div>
+
+    <div class="board" id="board">
+        <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+    </div>
+
+    <div class="controls">
+        <button onclick="resetGame()">RESET GAME</button>
+    </div>
+</div>
+
+<!-- Popup -->
+<div class="popup" id="popup">
+    <div class="popup-box">
+        <h2 id="winnerText"></h2>
+        <button onclick="resetGame()">PLAY AGAIN</button>
+    </div>
+</div>
+
+<script>
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+const popup = document.getElementById("popup");
+const winnerText = document.getElementById("winnerText");
+
+let currentPlayer = "X";
+let gameActive = true;
+let boardState = ["","","","","","","","",""];
+
+const winConditions = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+];
+
+cells.forEach((cell, index) => {
+    cell.addEventListener("click", () => handleClick(cell, index));
+});
+
+function handleClick(cell, index){
+    if(boardState[index] !== "" || !gameActive) return;
+
+    boardState[index] = currentPlayer;
+    cell.textContent = currentPlayer;
+    cell.classList.add(currentPlayer);
+
+    if(checkWinner()){
+        gameActive = false;
+        statusText.textContent = `Player ${currentPlayer} Wins`;
+        showPopup(`Player ${currentPlayer} Wins 🎉`);
+        blast();
+        return;
+    }
+
+    if(!boardState.includes("")){
+        gameActive = false;
+        showPopup("Match Draw");
+        return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusText.textContent = `Player ${currentPlayer} Turn`;
+}
+
+function checkWinner(){
+    return winConditions.some(cond =>
+        cond.every(i => boardState[i] === currentPlayer)
+    );
+}
+
+function resetGame(){
+    boardState = ["","","","","","","","",""];
+    currentPlayer = "X";
+    gameActive = true;
+    statusText.textContent = "Player X Turn";
+    cells.forEach(c=>{
+        c.textContent="";
+        c.classList.remove("X","O");
+    });
+    popup.style.display="none";
+}
+
+/* ===== Popup ===== */
+function showPopup(text){
+    winnerText.textContent = text;
+    popup.style.display = "flex";
+}
+
+/* ===== Blast Effect ===== */
+function blast(){
+    for(let i=0;i<80;i++){
+        const confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        confetti.style.left = Math.random()*100 + "vw";
+        confetti.style.background = Math.random()>0.5 ? "#22c55e" : "#3b82f6";
+        confetti.style.animationDuration = (Math.random()*2+2)+"s";
+        document.body.appendChild(confetti);
+
+        setTimeout(()=>confetti.remove(),3000);
+    }
+}
+</script>
+
+</body>
+</html>
